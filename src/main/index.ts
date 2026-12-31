@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 import { copyFile, mkdir, readdir, stat } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { loadLibrary, saveLibrary, type LibraryState } from "./storage/libraryStore";
 
 const supported = new Set([".jpg",".jpeg",".png",".webp",".gif",".mp4",".webm",".mkv",".mov",".epub",".cbz",".cbr"]);
 function mediaType(file: string) {
@@ -22,6 +23,15 @@ async function createWindow() {
 app.whenReady().then(async()=>{ await mkdir(join(app.getPath("userData"),"imports"),{recursive:true}); await createWindow();
   app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0) void createWindow();}); });
 app.on("window-all-closed",()=>{if(process.platform!=="darwin") app.quit();});
+
+ipcMain.handle("library:load-state", async () => loadLibrary());
+ipcMain.handle("library:save-state", async (_event, state: LibraryState) => {
+  if (!state || !Array.isArray(state.items) || !Array.isArray(state.tags)) {
+    throw new Error("Invalid library state");
+  }
+  await saveLibrary(state);
+  return true;
+});
 
 ipcMain.handle("library:pick-files",async()=>{
  const r=await dialog.showOpenDialog({properties:["openFile","multiSelections"],filters:[{name:"Supported media",extensions:["jpg","jpeg","png","webp","gif","mp4","webm","mkv","mov","epub","cbz","cbr"]}]});
