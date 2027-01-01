@@ -3,33 +3,21 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 
 export default defineConfig({
+  // electron-vite erkennt src/main/index.ts automatisch.
   main: {
-    entry: resolve("src/main/index.ts"),
     plugins: [externalizeDepsPlugin()],
     build: {
-      outDir: "dist-electron",
-      emptyOutDir: true,
-      rollupOptions: {
-        output: {
-          entryFileNames: "main.js"
-        }
-      }
+      outDir: "dist-electron/main",
+      emptyOutDir: true
     }
   },
 
+  // Separates Verzeichnis verhindert, dass der Main-Build überschrieben wird.
   preload: {
-    input: {
-      preload: resolve("src/preload/index.ts")
-    },
     plugins: [externalizeDepsPlugin()],
     build: {
-      outDir: "dist-electron",
-      emptyOutDir: false,
-      rollupOptions: {
-        output: {
-          entryFileNames: "preload.js"
-        }
-      }
+      outDir: "dist-electron/preload",
+      emptyOutDir: true
     }
   },
 
