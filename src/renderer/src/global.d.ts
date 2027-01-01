@@ -1,33 +1,36 @@
 export {};
 
 declare global {
-  interface MediaEntry {
+  interface QiQiItem {
     id: string;
     name: string;
     path: string;
-    type: string;
-    source: string;
+    type: "image" | "gif" | "video" | "epub" | "comic" | "other";
+    source: "imported" | "linked";
+    tags: string[];
+    favorite: boolean;
+    addedAt: number;
     size?: number;
   }
 
-  interface StoredMedia extends MediaEntry {
+  interface QiQiState {
+    items: QiQiItem[];
     tags: string[];
-    favorite: boolean;
-  }
-
-  interface LibraryState {
-    items: StoredMedia[];
-    tags: string[];
+    collections: Array<{
+      id: string;
+      name: string;
+      itemIds: string[];
+    }>;
   }
 
   interface Window {
     qiqi: {
-      loadState: () => Promise<LibraryState>;
-      saveState: (state: LibraryState) => Promise<boolean>;
-      pickFiles: () => Promise<MediaEntry[]>;
-      pickFolder: () => Promise<MediaEntry[]>;
-      importFiles: () => Promise<MediaEntry[]>;
-      openPath: (path: string) => Promise<boolean>;
+      load: () => Promise<QiQiState>;
+      save: (state: QiQiState) => Promise<boolean>;
+      chooseFiles: () => Promise<QiQiItem[]>;
+      chooseFolder: () => Promise<QiQiItem[]>;
+      importFiles: () => Promise<QiQiItem[]>;
+      openPath: (path: string) => Promise<string>;
     };
   }
 }
