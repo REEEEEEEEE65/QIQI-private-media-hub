@@ -4,16 +4,45 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   main: {
+    entry: resolve("src/main/index.ts"),
     plugins: [externalizeDepsPlugin()],
-    build: { outDir: "dist-electron", rollupOptions: { output: { entryFileNames: "main.js" } } }
+    build: {
+      outDir: "dist-electron",
+      emptyOutDir: true,
+      rollupOptions: {
+        output: {
+          entryFileNames: "main.js"
+        }
+      }
+    }
   },
+
   preload: {
+    input: {
+      preload: resolve("src/preload/index.ts")
+    },
     plugins: [externalizeDepsPlugin()],
-    build: { outDir: "dist-electron", rollupOptions: { output: { entryFileNames: "preload.js" } } }
+    build: {
+      outDir: "dist-electron",
+      emptyOutDir: false,
+      rollupOptions: {
+        output: {
+          entryFileNames: "preload.js"
+        }
+      }
+    }
   },
+
   renderer: {
-    resolve: { alias: { "@": resolve("src/renderer/src") } },
+    resolve: {
+      alias: {
+        "@": resolve("src/renderer/src")
+      }
+    },
     plugins: [react()],
-    build: { outDir: "../../out/renderer", emptyOutDir: true }
+    build: {
+      outDir: "out/renderer",
+      emptyOutDir: true
+    }
   }
 });
