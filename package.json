@@ -2,14 +2,13 @@
   "name": "qiqi-private-media-hub",
   "version": "0.1.0",
   "private": true,
-  "description": "A private desktop media library for images, videos, EPUBs and comics.",
+  "description": "QiQi Private Media Hub",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit",
-    "dist": "npm run build && electron-builder --win nsis"
+    "build": "npm run typecheck && electron-vite build",
+    "dist": "npm run build && node scripts/verify-build.mjs && electron-builder --win nsis"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -21,11 +20,11 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
-    "electron": "^33.2.1",
+    "electron": "^33.4.11",
     "electron-builder": "^25.1.8",
     "electron-vite": "^3.0.0",
     "typescript": "^5.7.2",
-    "vite": "^6.0.5"
+    "vite": "^6.4.6"
   },
   "build": {
     "appId": "app.qiqi.private-media-hub",
@@ -34,8 +33,7 @@
       "output": "release"
     },
     "files": [
-      "dist-electron/main.js",
-      "dist-electron/preload.js",
+      "dist-electron/**/*",
       "out/renderer/**/*",
       "package.json"
     ],

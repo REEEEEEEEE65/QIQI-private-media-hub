@@ -5,20 +5,15 @@ import { resolve } from "node:path";
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
-    build: {
-      outDir: "dist-electron",
-      rollupOptions: { output: { entryFileNames: "main.js" } }
-    }
+    build: { outDir: "dist-electron", rollupOptions: { output: { entryFileNames: "main.js" } } }
   },
   preload: {
     plugins: [externalizeDepsPlugin()],
-    build: {
-      outDir: "dist-electron",
-      rollupOptions: { output: { entryFileNames: "preload.js" } }
-    }
+    build: { outDir: "dist-electron", rollupOptions: { output: { entryFileNames: "preload.js" } } }
   },
   renderer: {
     resolve: { alias: { "@": resolve("src/renderer/src") } },
-    plugins: [react()]
+    plugins: [react()],
+    build: { outDir: "../../out/renderer", emptyOutDir: true }
   }
 });
