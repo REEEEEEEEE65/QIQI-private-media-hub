@@ -1,8 +1,8 @@
 name: Build Windows test installer
 
 on:
-  # Build a fresh test installer after every commit pushed to the repository.
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,29 +10,21 @@ permissions:
 
 jobs:
   build-windows:
-    name: Build Windows x64 EXE
     runs-on: windows-latest
     timeout-minutes: 30
-
     steps:
-      - name: Checkout committed source
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js on GitHub runner
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Install project dependencies on GitHub runner
+          cache: npm
+      - name: Install dependencies
         run: npm install
-
-      - name: TypeScript check
-        run: npm run typecheck
-
-      - name: Build Windows installer
-        run: npm run dist
-
-      - name: Upload test EXE to this Actions run
+      - name: TypeScript and production build
+        run: npm run build
+      - name: Package Windows installer (no GitHub release publishing)
+        run: npx electron-builder --win nsis --publish never
+      - name: Upload test installer
         uses: actions/upload-artifact@v4
         with:
           name: QiQi-Test-Installer-${{ github.sha }}
