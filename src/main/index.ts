@@ -24,12 +24,12 @@ async function createWindow() {
     width: 1480, height: 940, minWidth: 1050, minHeight: 700,
     backgroundColor: "#100910", title: "QiQi Private Media Hub",
     webPreferences: {
-      preload: join(__dirname, "preload.js"),
+      preload: join(__dirname, "../preload/index.js"),
       contextIsolation: true, nodeIntegration: false, sandbox: true
     }
   });
   if (process.env.ELECTRON_RENDERER_URL) await mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL);
-  else await mainWindow.loadFile(join(__dirname, "../out/renderer/index.html"));
+  else await mainWindow.loadFile(join(__dirname, "../../out/renderer/index.html"));
 }
 app.whenReady().then(async () => {
   await mkdir(join(app.getPath("userData"), "imports"), { recursive: true });
@@ -37,7 +37,6 @@ app.whenReady().then(async () => {
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) void createWindow(); });
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
-
 ipcMain.handle("library:load", () => loadLibrary());
 ipcMain.handle("library:save", async (_event, state: LibraryState) => {
   if (!state || !Array.isArray(state.items) || !Array.isArray(state.tags) || !Array.isArray(state.collections))
